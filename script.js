@@ -459,4 +459,131 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
+
+    // =========================================================================
+    // 8. PureSnow-Style Falling Snow Effect (#snow-canvas)
+    // =========================================================================
+    const snowCanvas = document.getElementById('snow-canvas');
+    const prefersReducedMotion =
+        window.matchMedia &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (snowCanvas && !prefersReducedMotion) {
+        const ctx = snowCanvas.getContext('2d');
+        if (ctx) {
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let animationFrameId = null;
+            let lastTime = performance.now();
+            const flakes = [];
+
+            // Pre-render a soft glowing white snowflake sprite for fast 60fps drawing
+            const spriteSize = 32;
+            const snowSprite = document.createElement('canvas');
+            snowSprite.width = spriteSize;
+            snowSprite.height = spriteSize;
+            const spriteCtx = snowSprite.getContext('2d');
+            if (spriteCtx) {
+                const half = spriteSize / 2;
+                const grad = spriteCtx.createRadialGradient(half, half, 0, half, half, half);
+                grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+                grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.85)');
+                grad.addColorStop(0.75, 'rgba(255, 255, 255, 0.25)');
+                grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                spriteCtx.fillStyle = grad;
+                spriteCtx.fillRect(0, 0, spriteSize, spriteSize);
+            }
+
+            function getTargetFlakeCount(viewWidth) {
+                return Math.min(90, Math.max(36, Math.floor(viewWidth / 16)));
+            }
+
+            function createFlake(randomY) {
+                const radius = 2 + Math.random() * 4.5; // 4px - 13px glow diameter
+                return {
+                    x: Math.random() * width,
+                    y: randomY ? Math.random() * height : -radius * 2,
+                    radius,
+                    speedY: 34 + (radius / 6.5) * 48 + Math.random() * 22,
+                    driftAmp: 12 + Math.random() * 22,
+                    driftFreq: 0.7 + Math.random() * 1.1,
+                    phase: Math.random() * Math.PI * 2,
+                    opacity: 0.35 + Math.random() * 0.55
+                };
+            }
+
+            function resizeSnowCanvas() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = window.innerWidth;
+                height = window.innerHeight;
+                snowCanvas.width = Math.floor(width * dpr);
+                snowCanvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                const targetCount = getTargetFlakeCount(width);
+                while (flakes.length < targetCount) {
+                    flakes.push(createFlake(true));
+                }
+                if (flakes.length > targetCount) {
+                    flakes.length = targetCount;
+                }
+            }
+
+            function renderSnow(now) {
+                const dt = Math.min((now - lastTime) / 1000, 0.05);
+                lastTime = now;
+                const elapsedSec = now / 1000;
+
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = 0; i < flakes.length; i++) {
+                    const f = flakes[i];
+                    f.y += f.speedY * dt;
+                    f.x += Math.sin(elapsedSec * f.driftFreq + f.phase) * f.driftAmp * dt;
+
+                    if (f.y - f.radius * 2 > height) {
+                        f.y = -f.radius * 2;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x - f.radius * 2 > width) {
+                        f.x = -f.radius * 2;
+                    } else if (f.x + f.radius * 2 < 0) {
+                        f.x = width + f.radius * 2;
+                    }
+
+                    const size = f.radius * 2;
+                    ctx.globalAlpha = f.opacity;
+                    ctx.drawImage(snowSprite, f.x - f.radius, f.y - f.radius, size, size);
+                }
+
+                ctx.globalAlpha = 1;
+                animationFrameId = window.requestAnimationFrame(renderSnow);
+            }
+
+            function startSnow() {
+                if (animationFrameId !== null) return;
+                lastTime = performance.now();
+                animationFrameId = window.requestAnimationFrame(renderSnow);
+            }
+
+            function stopSnow() {
+                if (animationFrameId !== null) {
+                    window.cancelAnimationFrame(animationFrameId);
+                    animationFrameId = null;
+                }
+            }
+
+            resizeSnowCanvas();
+            startSnow();
+
+            window.addEventListener('resize', resizeSnowCanvas, { passive: true });
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) {
+                    stopSnow();
+                } else {
+                    startSnow();
+                }
+            });
+        }
+    }
 });

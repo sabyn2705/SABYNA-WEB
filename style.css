@@ -88,6 +88,22 @@ body::before {
     will-change: transform;
 }
 
+/* Lớp hiệu ứng tuyết rơi (không chặn tương tác, nằm dưới popup/lightbox) */
+#snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #snow-canvas {
+        display: none;
+    }
+}
+
 /* ==========================================================================
    CONTAINER & GLASS CARD
    ========================================================================== */
