@@ -74,18 +74,27 @@ body::before {
     will-change: transform;
 }
 
-/* Ảnh nền cố định chống giật/trắng nền khi cuộn thanh địa chỉ Safari */
+/* Video nền cố định chống giật/trắng nền khi cuộn thanh địa chỉ Safari */
 .fixed-background {
     position: fixed;
     inset: 0;
     min-height: 100dvh;
     min-height: -webkit-fill-available;
-    background: url("img/background.gif") no-repeat center center / cover;
+    background-color: #0f071e;
+    overflow: hidden;
     z-index: -2;
     pointer-events: none;
     -webkit-transform: translateZ(0) scale(1.02);
     transform: translateZ(0) scale(1.02);
     will-change: transform;
+}
+
+.fixed-background-video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
 }
 
 /* Lớp hiệu ứng tuyết rơi (không chặn tương tác, nằm dưới popup/lightbox) */
