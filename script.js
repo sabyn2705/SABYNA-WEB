@@ -461,127 +461,203 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // =========================================================================
-    // 8. PureSnow-Style Falling Snow Effect (#snow-canvas)
+    // 8. Falling Hoa Mai (Yellow Apricot Blossom) Effect (#mai-canvas)
     // =========================================================================
-    const snowCanvas = document.getElementById('snow-canvas');
+    const maiCanvas = document.getElementById('mai-canvas');
     const prefersReducedMotion =
         window.matchMedia &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (snowCanvas && !prefersReducedMotion) {
-        const ctx = snowCanvas.getContext('2d');
+    if (maiCanvas && !prefersReducedMotion) {
+        const ctx = maiCanvas.getContext('2d');
         if (ctx) {
             let width = window.innerWidth;
             let height = window.innerHeight;
             let animationFrameId = null;
             let lastTime = performance.now();
-            const flakes = [];
+            const blossoms = [];
 
-            // Pre-render a soft glowing white snowflake sprite for fast 60fps drawing
-            const spriteSize = 32;
-            const snowSprite = document.createElement('canvas');
-            snowSprite.width = spriteSize;
-            snowSprite.height = spriteSize;
-            const spriteCtx = snowSprite.getContext('2d');
-            if (spriteCtx) {
-                const half = spriteSize / 2;
-                const grad = spriteCtx.createRadialGradient(half, half, 0, half, half, half);
-                grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-                grad.addColorStop(0.45, 'rgba(255, 255, 255, 0.85)');
-                grad.addColorStop(0.75, 'rgba(255, 255, 255, 0.25)');
-                grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-                spriteCtx.fillStyle = grad;
-                spriteCtx.fillRect(0, 0, spriteSize, spriteSize);
+            // Pre-render 5-petal hoa mai sprite
+            const flowerSpriteSize = 64;
+            const flowerSprite = document.createElement('canvas');
+            flowerSprite.width = flowerSpriteSize;
+            flowerSprite.height = flowerSpriteSize;
+            const fCtx = flowerSprite.getContext('2d');
+            if (fCtx) {
+                const cx = flowerSpriteSize / 2;
+                const cy = flowerSpriteSize / 2;
+                fCtx.save();
+                fCtx.translate(cx, cy);
+
+                // Soft warm outer glow
+                const glow = fCtx.createRadialGradient(0, 0, 4, 0, 0, 28);
+                glow.addColorStop(0, 'rgba(253, 224, 71, 0.35)');
+                glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                fCtx.fillStyle = glow;
+                fCtx.beginPath();
+                fCtx.arc(0, 0, 28, 0, Math.PI * 2);
+                fCtx.fill();
+
+                // 5 rounded golden-yellow petals
+                for (let p = 0; p < 5; p++) {
+                    fCtx.save();
+                    fCtx.rotate((p * Math.PI * 2) / 5);
+                    const petalGrad = fCtx.createRadialGradient(0, -11, 2, 0, -13, 13);
+                    petalGrad.addColorStop(0, '#fef08a');
+                    petalGrad.addColorStop(0.55, '#facc15');
+                    petalGrad.addColorStop(1, '#eab308');
+                    fCtx.fillStyle = petalGrad;
+                    fCtx.beginPath();
+                    fCtx.ellipse(0, -13, 8.2, 11.5, 0, 0, Math.PI * 2);
+                    fCtx.fill();
+                    fCtx.restore();
+                }
+
+                // Stamens & warm amber center
+                fCtx.strokeStyle = '#b45309';
+                fCtx.lineWidth = 1.2;
+                for (let s = 0; s < 10; s++) {
+                    const ang = (s * Math.PI * 2) / 10;
+                    fCtx.beginPath();
+                    fCtx.moveTo(0, 0);
+                    fCtx.lineTo(Math.cos(ang) * 7.2, Math.sin(ang) * 7.2);
+                    fCtx.stroke();
+
+                    fCtx.fillStyle = '#f59e0b';
+                    fCtx.beginPath();
+                    fCtx.arc(Math.cos(ang) * 7.5, Math.sin(ang) * 7.5, 1.3, 0, Math.PI * 2);
+                    fCtx.fill();
+                }
+
+                fCtx.fillStyle = '#b45309';
+                fCtx.beginPath();
+                fCtx.arc(0, 0, 3.6, 0, Math.PI * 2);
+                fCtx.fill();
+
+                fCtx.restore();
             }
 
-            function getTargetFlakeCount(viewWidth) {
-                return Math.min(90, Math.max(36, Math.floor(viewWidth / 16)));
+            // Pre-render single detached petal sprite for natural variety
+            const petalSpriteSize = 36;
+            const petalSprite = document.createElement('canvas');
+            petalSprite.width = petalSpriteSize;
+            petalSprite.height = petalSpriteSize;
+            const pCtx = petalSprite.getContext('2d');
+            if (pCtx) {
+                pCtx.save();
+                pCtx.translate(petalSpriteSize / 2, petalSpriteSize / 2);
+                pCtx.rotate(0.25);
+                const pGrad = pCtx.createLinearGradient(0, -10, 0, 10);
+                pGrad.addColorStop(0, '#fef08a');
+                pGrad.addColorStop(0.6, '#facc15');
+                pGrad.addColorStop(1, '#eab308');
+                pCtx.fillStyle = pGrad;
+                pCtx.beginPath();
+                pCtx.ellipse(0, 0, 6.5, 10, 0, 0, Math.PI * 2);
+                pCtx.fill();
+                pCtx.restore();
             }
 
-            function createFlake(randomY) {
-                const radius = 2 + Math.random() * 4.5; // 4px - 13px glow diameter
+            function getTargetBlossomCount(viewWidth) {
+                return Math.min(42, Math.max(20, Math.floor(viewWidth / 34)));
+            }
+
+            function createBlossom(randomY) {
+                const isPetal = Math.random() < 0.35;
+                const size = isPetal
+                    ? 10 + Math.random() * 8
+                    : 14 + Math.random() * 14;
                 return {
+                    isPetal,
                     x: Math.random() * width,
-                    y: randomY ? Math.random() * height : -radius * 2,
-                    radius,
-                    speedY: 34 + (radius / 6.5) * 48 + Math.random() * 22,
-                    driftAmp: 12 + Math.random() * 22,
-                    driftFreq: 0.7 + Math.random() * 1.1,
+                    y: randomY ? Math.random() * height : -size * 1.5,
+                    size,
+                    speedY: 28 + Math.random() * 34,
+                    driftAmp: 16 + Math.random() * 26,
+                    driftFreq: 0.6 + Math.random() * 1.0,
                     phase: Math.random() * Math.PI * 2,
-                    opacity: 0.35 + Math.random() * 0.55
+                    angle: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 1.4,
+                    opacity: 0.6 + Math.random() * 0.35
                 };
             }
 
-            function resizeSnowCanvas() {
+            function resizeMaiCanvas() {
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
                 width = window.innerWidth;
                 height = window.innerHeight;
-                snowCanvas.width = Math.floor(width * dpr);
-                snowCanvas.height = Math.floor(height * dpr);
+                maiCanvas.width = Math.floor(width * dpr);
+                maiCanvas.height = Math.floor(height * dpr);
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-                const targetCount = getTargetFlakeCount(width);
-                while (flakes.length < targetCount) {
-                    flakes.push(createFlake(true));
+                const targetCount = getTargetBlossomCount(width);
+                while (blossoms.length < targetCount) {
+                    blossoms.push(createBlossom(true));
                 }
-                if (flakes.length > targetCount) {
-                    flakes.length = targetCount;
+                if (blossoms.length > targetCount) {
+                    blossoms.length = targetCount;
                 }
             }
 
-            function renderSnow(now) {
+            function renderMai(now) {
                 const dt = Math.min((now - lastTime) / 1000, 0.05);
                 lastTime = now;
                 const elapsedSec = now / 1000;
 
                 ctx.clearRect(0, 0, width, height);
 
-                for (let i = 0; i < flakes.length; i++) {
-                    const f = flakes[i];
-                    f.y += f.speedY * dt;
-                    f.x += Math.sin(elapsedSec * f.driftFreq + f.phase) * f.driftAmp * dt;
+                for (let i = 0; i < blossoms.length; i++) {
+                    const b = blossoms[i];
+                    b.y += b.speedY * dt;
+                    b.x += Math.sin(elapsedSec * b.driftFreq + b.phase) * b.driftAmp * dt;
+                    b.angle += b.rotSpeed * dt;
 
-                    if (f.y - f.radius * 2 > height) {
-                        f.y = -f.radius * 2;
-                        f.x = Math.random() * width;
+                    if (b.y - b.size > height) {
+                        b.y = -b.size;
+                        b.x = Math.random() * width;
                     }
-                    if (f.x - f.radius * 2 > width) {
-                        f.x = -f.radius * 2;
-                    } else if (f.x + f.radius * 2 < 0) {
-                        f.x = width + f.radius * 2;
+                    if (b.x - b.size > width) {
+                        b.x = -b.size;
+                    } else if (b.x + b.size < 0) {
+                        b.x = width + b.size;
                     }
 
-                    const size = f.radius * 2;
-                    ctx.globalAlpha = f.opacity;
-                    ctx.drawImage(snowSprite, f.x - f.radius, f.y - f.radius, size, size);
+                    const sprite = b.isPetal ? petalSprite : flowerSprite;
+                    const half = b.size / 2;
+                    ctx.save();
+                    ctx.globalAlpha = b.opacity;
+                    ctx.translate(b.x, b.y);
+                    ctx.rotate(b.angle);
+                    ctx.drawImage(sprite, -half, -half, b.size, b.size);
+                    ctx.restore();
                 }
 
                 ctx.globalAlpha = 1;
-                animationFrameId = window.requestAnimationFrame(renderSnow);
+                animationFrameId = window.requestAnimationFrame(renderMai);
             }
 
-            function startSnow() {
+            function startMai() {
                 if (animationFrameId !== null) return;
                 lastTime = performance.now();
-                animationFrameId = window.requestAnimationFrame(renderSnow);
+                animationFrameId = window.requestAnimationFrame(renderMai);
             }
 
-            function stopSnow() {
+            function stopMai() {
                 if (animationFrameId !== null) {
                     window.cancelAnimationFrame(animationFrameId);
                     animationFrameId = null;
                 }
             }
 
-            resizeSnowCanvas();
-            startSnow();
+            resizeMaiCanvas();
+            startMai();
 
-            window.addEventListener('resize', resizeSnowCanvas, { passive: true });
+            window.addEventListener('resize', resizeMaiCanvas, { passive: true });
             document.addEventListener('visibilitychange', function () {
                 if (document.hidden) {
-                    stopSnow();
+                    stopMai();
                 } else {
-                    startSnow();
+                    startMai();
                 }
             });
         }

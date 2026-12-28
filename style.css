@@ -74,7 +74,7 @@ body::before {
     will-change: transform;
 }
 
-/* Video nền cố định chống giật/trắng nền khi cuộn thanh địa chỉ Safari */
+/* Ảnh/Video nền cố định chống giật/trắng nền khi cuộn thanh địa chỉ Safari */
 .fixed-background {
     position: fixed;
     inset: 0;
@@ -91,6 +91,7 @@ body::before {
     will-change: transform;
 }
 
+.fixed-background-media,
 .fixed-background-video {
     position: absolute;
     inset: 0;
@@ -102,8 +103,8 @@ body::before {
     pointer-events: none;
 }
 
-/* Lớp hiệu ứng tuyết rơi (không chặn tương tác, nằm dưới popup/lightbox) */
-#snow-canvas {
+/* Lớp hiệu ứng hoa mai rơi (không chặn tương tác, nằm dưới popup/lightbox) */
+#mai-canvas {
     position: fixed;
     inset: 0;
     width: 100%;
@@ -113,7 +114,7 @@ body::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    #snow-canvas {
+    #mai-canvas {
         display: none;
     }
 }
