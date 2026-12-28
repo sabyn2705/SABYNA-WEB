@@ -19,12 +19,25 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
 
     <!-- Main CSS -->
-    <link rel="stylesheet" href="style.css?v=20261228" />
+    <link rel="stylesheet" href="style.css?v=20261228b" />
 </head>
 <body>
-    <!-- Background cố định -->
+    <!-- Background cố định (Video Tết: desktop & mobile) -->
     <div class="fixed-background" aria-hidden="true">
-        <img class="fixed-background-media" src="img/Animated Vietnamese Tết Courtyard Celebration.png" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block;" />
+        <video
+            id="bg-video"
+            class="fixed-background-video"
+            data-desktop-src="img/sabyna-tet-desktop.mp4"
+            data-mobile-src="img/sabyna-tet-mobile.mp4"
+            style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; display: block;"
+            autoplay
+            muted
+            loop
+            playsinline
+            webkit-playsinline
+            preload="auto"
+            disablepictureinpicture
+        ></video>
     </div>
     <!-- Hiệu ứng hoa mai rơi -->
     <canvas id="mai-canvas" aria-hidden="true"></canvas>
@@ -167,6 +180,6 @@
     </div>
 
     <!-- ===== SCRIPTS ===== -->
-    <script src="script.js?v=20261228"></script>
+    <script src="script.js?v=20261228b"></script>
 </body>
 </html>

@@ -662,4 +662,67 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
     }
+
+    // =========================================================================
+    // 9. Responsive Background Video (#bg-video: Desktop vs Mobile)
+    // =========================================================================
+    const bgVideo = document.getElementById('bg-video');
+    if (bgVideo) {
+        const desktopSrc = bgVideo.dataset.desktopSrc || 'img/sabyna-tet-desktop.mp4';
+        const mobileSrc = bgVideo.dataset.mobileSrc || 'img/sabyna-tet-mobile.mp4';
+        const mobileQuery = window.matchMedia
+            ? window.matchMedia('(max-width: 768px)')
+            : null;
+
+        function ensureBgVideoPlaying() {
+            bgVideo.muted = true;
+            bgVideo.defaultMuted = true;
+            if (bgVideo.paused) {
+                const p = bgVideo.play();
+                if (p && typeof p.catch === 'function') {
+                    p.catch(() => {});
+                }
+            }
+        }
+
+        function updateBackgroundVideoSource() {
+            const isMobile = mobileQuery
+                ? mobileQuery.matches
+                : window.innerWidth <= 768;
+            const targetSrc = isMobile ? mobileSrc : desktopSrc;
+
+            if (bgVideo.dataset.currentSrc === targetSrc) {
+                return;
+            }
+
+            bgVideo.dataset.currentSrc = targetSrc;
+            bgVideo.src = targetSrc;
+            bgVideo.load();
+            ensureBgVideoPlaying();
+        }
+
+        updateBackgroundVideoSource();
+
+        if (mobileQuery) {
+            if (typeof mobileQuery.addEventListener === 'function') {
+                mobileQuery.addEventListener('change', updateBackgroundVideoSource);
+            } else if (typeof mobileQuery.addListener === 'function') {
+                mobileQuery.addListener(updateBackgroundVideoSource);
+            }
+        } else {
+            window.addEventListener('resize', updateBackgroundVideoSource, {
+                passive: true
+            });
+        }
+
+        // Fallback if mobile low-power mode pauses initial autoplay until touch
+        document.addEventListener('touchstart', ensureBgVideoPlaying, {
+            once: true,
+            passive: true
+        });
+        document.addEventListener('click', ensureBgVideoPlaying, {
+            once: true,
+            passive: true
+        });
+    }
 });
