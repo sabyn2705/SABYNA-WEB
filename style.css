@@ -1067,22 +1067,6 @@ body::before {
 }
 
 /* ==========================================================================
-   BẢN QUYỀN ẨN (F12)
-   ========================================================================== */
-#copyright-hidden-text {
-    position: absolute;
-    left: -9999px;
-    top: -9999px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    opacity: 0;
-    pointer-events: none;
-    user-select: none;
-    white-space: nowrap;
-}
-
-/* ==========================================================================
    THIẾT BỊ CẢM ỨNG & IPHONE (HIỂN THỊ NÚT TẢI QR GỌN GÀNG, KHÔNG CHE QR)
    ========================================================================== */
 @media (hover: none), (pointer: coarse) {
